@@ -1,8 +1,9 @@
 package api
 
 import (
-	"github.com/imfact-labs/payment-model/digest"
 	"net/http"
+
+	"github.com/imfact-labs/payment-model/digest"
 
 	apic "github.com/imfact-labs/currency-model/api"
 	ctypes "github.com/imfact-labs/currency-model/types"
@@ -29,15 +30,13 @@ func HandlePaymentDesign(hd *apic.Handlers, w http.ResponseWriter, r *http.Reque
 		return
 	}
 
-	contract, err, status := apic.ParseRequest(w, r, "contract")
-	if err != nil {
-		apic.HTTP2ProblemWithError(w, err, status)
-
+	contract, ok := apic.ParseAddress(hd, w, r, "contract")
+	if !ok {
 		return
 	}
 
 	if v, err, shared := hd.RG().Do(cacheKey, func() (interface{}, error) {
-		return handlePaymentDesignInGroup(hd, contract)
+		return handlePaymentDesignInGroup(hd, contract.String())
 	}); err != nil {
 		apic.HTTP2HandleError(w, err)
 	} else {
@@ -97,22 +96,18 @@ func HandlePaymentAccountInfo(hd *apic.Handlers, w http.ResponseWriter, r *http.
 		return
 	}
 
-	contract, err, status := apic.ParseRequest(w, r, "contract")
-	if err != nil {
-		apic.HTTP2ProblemWithError(w, err, status)
-
+	contract, ok := apic.ParseAddress(hd, w, r, "contract")
+	if !ok {
 		return
 	}
 
-	account, err, status := apic.ParseRequest(w, r, "address")
-	if err != nil {
-		apic.HTTP2ProblemWithError(w, err, status)
-
+	account, ok := apic.ParseAddress(hd, w, r, "address")
+	if !ok {
 		return
 	}
 
 	if v, err, shared := hd.RG().Do(cachekey, func() (interface{}, error) {
-		return handlePaymentAccountInfoInGroup(hd, contract, account)
+		return handlePaymentAccountInfoInGroup(hd, contract.String(), account.String())
 	}); err != nil {
 		apic.HTTP2HandleError(w, err)
 	} else {
