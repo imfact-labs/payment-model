@@ -176,7 +176,10 @@ func (fact DepositFact) ActiveContract() []base.Address {
 
 func (fact DepositFact) DupKey() (map[ctypes.DuplicationKeyType][]string, error) {
 	r := make(map[ctypes.DuplicationKeyType][]string)
-	r[extras.DuplicationKeyTypeSender] = []string{fmt.Sprintf("%s:%s", fact.sender.String(), fact.currency.String())}
+	r[extras.DuplicationKeyTypeSender] = []string{
+		fmt.Sprintf("%s:%s", fact.sender.String(), fact.currency.String()),
+	}
+	r[extras.DuplicationKeyTypeContractStatus] = []string{fact.contract.String()}
 
 	return r, nil
 }

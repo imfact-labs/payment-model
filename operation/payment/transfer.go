@@ -140,9 +140,10 @@ func (fact TransferFact) ActiveContract() []base.Address {
 
 func (fact TransferFact) DupKey() (map[ctypes.DuplicationKeyType][]string, error) {
 	r := make(map[ctypes.DuplicationKeyType][]string)
-
+	r[extras.DuplicationKeyTypeContractStatus] = []string{fact.contract.String()}
 	r[extras.DuplicationKeyTypeContractWithdraw] = []string{
 		fmt.Sprintf("%s:%s", fact.contract.String(), fact.currency.String())}
+	r[extras.DuplicationKeyTypeNewAddress] = []string{fact.receiver.String()}
 
 	return r, nil
 }

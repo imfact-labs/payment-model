@@ -120,7 +120,7 @@ func (fact WithdrawFact) ActiveContract() []base.Address {
 
 func (fact WithdrawFact) DupKey() (map[ctypes.DuplicationKeyType][]string, error) {
 	r := make(map[ctypes.DuplicationKeyType][]string)
-
+	r[extras.DuplicationKeyTypeContractStatus] = []string{fact.contract.String()}
 	r[extras.DuplicationKeyTypeContractWithdraw] = []string{
 		fmt.Sprintf("%s:%s", fact.contract.String(), fact.currency.String())}
 
