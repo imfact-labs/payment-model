@@ -64,6 +64,7 @@ func (opp *UpdateAccountSettingProcessor) PreProcess(
 	cid := fact.Currency()
 	if !ok {
 		return ctx, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Wrap(common.ErrMTypeMismatch).
 				Errorf("expected %T, not %T", UpdateAccountSettingFact{}, op.Fact())), nil
@@ -71,6 +72,7 @@ func (opp *UpdateAccountSettingProcessor) PreProcess(
 
 	if err := fact.IsValid(nil); err != nil {
 		return ctx, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Errorf("%v", err)), nil
 	}
@@ -78,6 +80,7 @@ func (opp *UpdateAccountSettingProcessor) PreProcess(
 	st, err := cstate.ExistsState(state.DesignStateKey(fact.Contract().String()), "service design", getStateFunc)
 	if err != nil {
 		return nil, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Wrap(common.ErrMServiceNF).Errorf("payment service state for contract account %v",
 				fact.Contract(),
@@ -87,6 +90,7 @@ func (opp *UpdateAccountSettingProcessor) PreProcess(
 	design, err := state.GetDesignFromState(st)
 	if err != nil {
 		return nil, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Wrap(common.ErrMStateNF).Errorf("service design value for contract account %v",
 				fact.Contract(),
@@ -96,6 +100,7 @@ func (opp *UpdateAccountSettingProcessor) PreProcess(
 	setting := design.AccountSetting(fact.Sender().String())
 	if setting == nil {
 		return nil, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Wrap(common.ErrMValueInvalid).Errorf("setting of account, %v not found in contract account %v",
 				fact.Sender(), fact.Contract(),
@@ -105,6 +110,7 @@ func (opp *UpdateAccountSettingProcessor) PreProcess(
 	big := setting.TransferLimit(cid.String())
 	if big == nil {
 		return nil, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Wrap(common.ErrMValueInvalid).Errorf("setting for currency, %v of account, %v not found in contract account %v",
 				cid, fact.Sender(), fact.Contract(),

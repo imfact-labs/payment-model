@@ -66,6 +66,7 @@ func (opp *WithdrawProcessor) PreProcess(
 	fact, ok := op.Fact().(WithdrawFact)
 	if !ok {
 		return ctx, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Wrap(common.ErrMTypeMismatch).
 				Errorf("expected %T, not %T", WithdrawFact{}, op.Fact())), nil
@@ -74,6 +75,7 @@ func (opp *WithdrawProcessor) PreProcess(
 	cid := fact.Currency()
 	if err := fact.IsValid(nil); err != nil {
 		return ctx, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Errorf("%v", err)), nil
 	}
@@ -81,6 +83,7 @@ func (opp *WithdrawProcessor) PreProcess(
 	st, err := cstate.ExistsState(state.DesignStateKey(fact.Contract().String()), "service design", getStateFunc)
 	if err != nil {
 		return nil, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Wrap(common.ErrMServiceNF).Errorf("payment service state for contract account %v",
 				fact.Contract(),
@@ -90,6 +93,7 @@ func (opp *WithdrawProcessor) PreProcess(
 	design, err := state.GetDesignFromState(st)
 	if err != nil {
 		return nil, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Wrap(common.ErrMStateNF).Errorf("service design value for contract account %v",
 				fact.Contract(),
@@ -99,6 +103,7 @@ func (opp *WithdrawProcessor) PreProcess(
 	setting := design.AccountSetting(fact.Sender().String())
 	if setting == nil {
 		return nil, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Wrap(common.ErrMValueInvalid).Errorf("setting of account, %v not found in contract account %v",
 				fact.Sender(), fact.Contract(),
@@ -108,6 +113,7 @@ func (opp *WithdrawProcessor) PreProcess(
 	big := setting.TransferLimit(cid.String())
 	if big == nil {
 		return nil, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Wrap(common.ErrMValueInvalid).Errorf("setting for currency, %v of account, %v not found in contract account %v",
 				cid, fact.Sender(), fact.Contract(),
@@ -119,6 +125,7 @@ func (opp *WithdrawProcessor) PreProcess(
 		"account record", getStateFunc)
 	if err != nil {
 		return nil, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Wrap(common.ErrMStateNF).Errorf("record of account, %v in contract account %v",
 				fact.Sender(), fact.Contract(),
@@ -128,6 +135,7 @@ func (opp *WithdrawProcessor) PreProcess(
 	record, err := state.GetDepositRecordFromState(st)
 	if err != nil {
 		return nil, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Wrap(common.ErrMStateValInvalid).Errorf("record of account, %v not found in contract account %v",
 				fact.Sender(), fact.Contract(),
@@ -136,6 +144,7 @@ func (opp *WithdrawProcessor) PreProcess(
 	amount := record.Amount(cid.String())
 	if amount == nil {
 		return nil, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Wrap(common.ErrMValueInvalid).Errorf(
 				"record of account, %v for currency id, %v not found in contract account %v",

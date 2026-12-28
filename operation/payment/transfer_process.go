@@ -67,6 +67,7 @@ func (opp *TransferProcessor) PreProcess(
 	fact, ok := op.Fact().(TransferFact)
 	if !ok {
 		return ctx, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Wrap(common.ErrMTypeMismatch).
 				Errorf("expected %T, not %T", TransferFact{}, op.Fact())), nil
@@ -74,6 +75,7 @@ func (opp *TransferProcessor) PreProcess(
 
 	if err := fact.IsValid(nil); err != nil {
 		return ctx, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Errorf("%v", err)), nil
 	}
@@ -82,6 +84,7 @@ func (opp *TransferProcessor) PreProcess(
 	st, err := cstate.ExistsState(state.DesignStateKey(fact.Contract().String()), "service design", getStateFunc)
 	if err != nil {
 		return nil, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Wrap(common.ErrMServiceNF).Errorf("payment service state for contract account %v",
 				fact.Contract(),
@@ -91,6 +94,7 @@ func (opp *TransferProcessor) PreProcess(
 	design, err := state.GetDesignFromState(st)
 	if err != nil {
 		return nil, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Wrap(common.ErrMStateNF).Errorf("service design value for contract account %v",
 				fact.Contract(),
@@ -100,18 +104,21 @@ func (opp *TransferProcessor) PreProcess(
 	setting := design.AccountSetting(fact.Sender().String())
 	if setting == nil {
 		return nil, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Wrap(common.ErrMValueInvalid).Errorf("setting of account, %v not found in contract account %v",
 				fact.Sender(), fact.Contract(),
 			)), nil
 	} else if tLimit := setting.TransferLimit(cid.String()); tLimit == nil {
 		return nil, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Wrap(common.ErrMValueInvalid).Errorf("setting for currency, %v of account, %v not found in contract account %v",
 				cid, fact.Sender(), fact.Contract(),
 			)), nil
 	} else if tLimit.Compare(fact.Amount()) < 0 {
 		return nil, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Wrap(common.ErrMValueInvalid).Errorf(
 				"transfer amount(%v) exceeds the limit(%v) of account, %v in contract account %v.",
@@ -124,6 +131,7 @@ func (opp *TransferProcessor) PreProcess(
 	)
 	if err != nil {
 		return ctx, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.Wrap(common.ErrMStateNF).
 				Errorf("%v", err)), nil
 	}
@@ -133,6 +141,7 @@ func (opp *TransferProcessor) PreProcess(
 		"account record", getStateFunc)
 	if err != nil {
 		return nil, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Wrap(common.ErrMStateNF).Errorf("record of account, %v in contract account %v",
 				fact.Sender(), fact.Contract(),
@@ -141,6 +150,7 @@ func (opp *TransferProcessor) PreProcess(
 	record, err := state.GetDepositRecordFromState(st)
 	if err != nil {
 		return nil, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Wrap(common.ErrMStateValInvalid).Errorf("record of account, %v not found in contract account %v",
 				fact.Sender(), fact.Contract(),
@@ -149,18 +159,21 @@ func (opp *TransferProcessor) PreProcess(
 	amount := record.Amount(cid.String())
 	if amount == nil {
 		return nil, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Wrap(common.ErrMValueInvalid).Errorf("deposit for currency, %v of account, %v not found in contract account %v",
 				cid, fact.Sender(), fact.Contract(),
 			)), nil
 	} else if amount.Compare(fact.Amount()) < 0 {
 		return nil, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Wrap(common.ErrMValueInvalid).Errorf("transfer amount(%v) exceeds the deposit(%v) of account %v in contract account %v",
 				fact.Amount(), amount, fact.Sender(), fact.Contract(),
 			)), nil
 	} else if lastTime := record.TransferredAt(cid.String()); lastTime == nil {
 		return nil, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Wrap(common.ErrMValueInvalid).Errorf(
 				"last transferred time of account %v not found in contract account %v.",

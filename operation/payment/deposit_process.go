@@ -64,6 +64,7 @@ func (opp *DepositProcessor) PreProcess(
 	fact, ok := op.Fact().(DepositFact)
 	if !ok {
 		return ctx, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Wrap(common.ErrMTypeMismatch).
 				Errorf("expected %T, not %T", DepositFact{}, op.Fact())), nil
@@ -71,6 +72,7 @@ func (opp *DepositProcessor) PreProcess(
 
 	if err := fact.IsValid(nil); err != nil {
 		return ctx, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Errorf("%v", err)), nil
 	}
@@ -80,6 +82,7 @@ func (opp *DepositProcessor) PreProcess(
 	)
 	if err != nil {
 		return ctx, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.Wrap(common.ErrMStateNF).
 				Errorf("%v", err)), nil
 	}
@@ -87,6 +90,7 @@ func (opp *DepositProcessor) PreProcess(
 	st, err := cstate.ExistsState(state.DesignStateKey(fact.Contract().String()), "service design", getStateFunc)
 	if err != nil {
 		return nil, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Wrap(common.ErrMServiceNF).Errorf("payment service state for contract account %v",
 				fact.Contract(),
@@ -95,6 +99,7 @@ func (opp *DepositProcessor) PreProcess(
 	design, err := state.GetDesignFromState(st)
 	if err != nil {
 		return nil, base.NewBaseOperationProcessReasonError(
+			"%v",
 			common.ErrMPreProcess.
 				Wrap(common.ErrMStateValInvalid).Errorf(
 				"service design value not found, %v: %v", fact.Contract(), err)), nil
@@ -105,6 +110,7 @@ func (opp *DepositProcessor) PreProcess(
 			fact.Contract().String(), fact.Sender().String()), "account record", getStateFunc)
 		if err != nil {
 			return nil, base.NewBaseOperationProcessReasonError(
+				"%v",
 				common.ErrMPreProcess.
 					Wrap(common.ErrMStateNF).Errorf(
 					"record of account, %v nof found in contract account, %v: %v", fact.Sender(), fact.Contract(), err)), nil
